@@ -794,6 +794,13 @@ fn teardown_before_exit(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--import-deepseek-stdin")) {
+        if translation::import_key().is_err() {
+            eprintln!("Key import declined. Check Keychain or use the settings page.");
+            std::process::exit(1);
+        }
+        return;
+    }
     let pre_builder_start = Instant::now();
     let (store, startup_timings) =
         core::app_state::initialize_store().expect("Failed to initialize app state");
@@ -813,7 +820,6 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(
@@ -1004,6 +1010,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             translation::translate_skill,
+            translation::translation_key_configured,
+            translation::save_translation_key,
+            translation::clear_translation_key,
+            translation::test_translation,
             // Tools
             commands::tools::get_tool_status,
             commands::tools::set_tool_enabled,
@@ -1070,8 +1080,6 @@ pub fn run() {
             commands::settings::set_central_repo_path,
             commands::settings::open_central_repo_folder,
             commands::settings::open_external_url,
-            commands::settings::check_app_update,
-            commands::settings::update_install_blocker,
             commands::settings::get_diagnostic_info,
             commands::settings::get_recent_log_excerpt,
             commands::settings::export_logs_zip,

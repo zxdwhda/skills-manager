@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SkillMarkdown } from "./SkillMarkdown";
 
+vi.mock("../lib/tauri", () => ({ getSettings: async () => "apple" }));
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -34,7 +35,7 @@ it("keeps the source DOM, code, paths and links, and reuses only current transla
   expect(invoke).not.toHaveBeenCalled();
   invoke.mockResolvedValueOnce(["开始之前", "阅读指南", "运行"]);
   await click(1);
-  expect(invoke).toHaveBeenCalledWith("translate_skill", { texts: ["Before doing anything", "Read the guide at ", "Run "] });
+  expect(invoke).toHaveBeenCalledWith("translate_skill", { engine: "apple", document: "markdown", refresh: false, texts: ["Before doing anything", "Read the guide at ", "Run "] });
   expect([...host.querySelectorAll("[data-reading]")].map(n => n.textContent))
     .toEqual(["开始之前", "阅读指南./docs/help.md", "运行npm ci"]);
   expect(host.querySelector("a")!.getAttribute("href")).toBe("./guide.md");
@@ -62,7 +63,7 @@ it("keeps the original on missing packs and retries failed text only", async () 
   await click(2);
   expect(host.textContent).toContain("reading.failed");
   await click(2);
-  expect(invoke).toHaveBeenLastCalledWith("translate_skill", { texts: ["Two"] });
+  expect(invoke).toHaveBeenLastCalledWith("translate_skill", { engine: "apple", document: "markdown", refresh: false, texts: ["Two"] });
   expect(host.textContent).toContain("One一\nTwo二");
 });
 
@@ -77,4 +78,28 @@ it("ignores late batches after switching documents and bounds large inputs", asy
   await render("New document");
   await act(async () => release(["旧译文"]));
   expect(host.textContent).not.toContain("旧译文");
+});
+
+it("keeps the prior translation if an explicit refresh fails", async () => {
+  await render("One");
+  invoke.mockResolvedValueOnce(["一"]).mockRejectedValueOnce("auth");
+  await click(1);
+  await click(2);
+  expect(invoke).toHaveBeenLastCalledWith("translate_skill", expect.objectContaining({ refresh: true }));
+  expect(host.textContent).toContain("reading.auth");
+  expect(host.textContent).toContain("reading.stale");
+  expect(host.textContent).toContain("One一");
+});
+
+it("keeps inline secrets, command literals, link destinations and paths out of cloud requests", async () => {
+  const { translate } = await import("./skillTranslation");
+  await render("Read [help](https://example.com) then run `npm ci` in ./demo/README.md.");
+  invoke.mockResolvedValueOnce(["阅读帮助，然后执行 [[0]]，位置为 [[1]]"]);
+  await translate(host, new Map(), new AbortController().signal, "deepseek-flash", "doc", false);
+  const payload = JSON.stringify(invoke.mock.calls[0][1]);
+  expect(payload).not.toContain("https:");
+  expect(payload).not.toContain("npm ci");
+  expect(payload).not.toContain("README.md");
+  expect(payload).toContain("[[0]]");
+  expect(payload).toContain("[[1]]");
 });

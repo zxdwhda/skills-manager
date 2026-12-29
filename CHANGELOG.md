@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.51.1] - 2026-12-29
+
+### Release Overview
+- Read skills in English alongside Simplified Chinese.
+
+### User-facing
+- Choose DeepSeek or Apple on-device translation in Settings. Unchanged paragraphs reuse local translations.
+- App updates are disabled. Skill updates and backup sync remain available.
+
 ## [1.51.0] - 2026-12-25
 
 ### Release Overview

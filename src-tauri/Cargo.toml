@@ -1,6 +1,6 @@
 [package]
 name = "skills-manager"
-version = "1.51.0"
+version = "1.51.1"
 description = "Skills Manager - AI Agent Skills Central Manager"
 authors = ["tianliang"]
 license = "MIT"
@@ -27,7 +27,6 @@ tauri-plugin-dialog = "2"
 tauri-plugin-shell = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
-tauri-plugin-updater = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
 rusqlite = { version = "0.31", features = ["bundled"] }
@@ -65,3 +64,6 @@ junction = "2"
 # list, so links can be opened without the AppImage's LD_LIBRARY_PATH (#708).
 [target.'cfg(target_os = "linux")'.dependencies]
 open = "5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3.7"

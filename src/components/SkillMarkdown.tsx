@@ -7,6 +7,7 @@ import { cn } from "../utils";
 import { relativeLinkPath } from "../lib/relativeLink";
 
 interface SkillMarkdownProps {
+  documentId?: string;
   content: string;
   className?: string;
   /**
@@ -46,7 +47,7 @@ function stripMarkdownFrontmatter(content: string) {
   return rest.slice(closing.index + closing[0].length).trimStart();
 }
 
-export function SkillMarkdown({ content, className, onRelativeLink }: SkillMarkdownProps) {
+export function SkillMarkdown({ content, className, onRelativeLink, documentId = "markdown" }: SkillMarkdownProps) {
   const markdown = stripMarkdownFrontmatter(content);
 
   const mac = typeof navigator !== "undefined" && navigator.userAgent.includes("Macintosh");
@@ -173,7 +174,7 @@ export function SkillMarkdown({ content, className, onRelativeLink }: SkillMarkd
   );
   return (
     <article className={cn("mx-auto w-full max-w-[1240px] text-[13px] leading-6 text-secondary", className)}>
-      {mac ? <SkillReading key={markdown}>{rendered}</SkillReading> : rendered}
+      {mac ? <SkillReading key={JSON.stringify([documentId, markdown])} documentId={documentId}>{rendered}</SkillReading> : rendered}
     </article>
   );
 }

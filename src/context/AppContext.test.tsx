@@ -30,7 +30,6 @@ beforeEach(() => {
   mocks.listeners.clear();
   mocks.invoke.mockImplementation(async (cmd: string) => {
     if (cmd === "get_managed_skills") return [gitSkill];
-    if (cmd === "check_app_update") return { has_update: false };
     if (cmd === "batch_update_skills") return { refreshed: 0, held_back_ids: ["alpha"], kept_copies: [], failed: [] };
     if (cmd === "get_settings" || cmd === "get_active_preset") return null;
     // Slow like the real one (~200 ms), so `loading` actually renders as true
@@ -64,6 +63,7 @@ it("runs the startup skill update round once, not again after each file change",
   await advance(300); // initial refresh settles, `loading` goes false
   await advance(3500);
   expect(calls("check_all_skill_updates")).toBe(1);
+  expect(calls("check_app_update")).toBe(0);
   expect(calls("batch_update_skills")).toBe(0); // auto_update_apply is off here
 
   // The first round has finished; now let the watcher fire a few times.
@@ -75,6 +75,7 @@ it("runs the startup skill update round once, not again after each file change",
   }
   expect(calls("get_projects")).toBeGreaterThan(3); // the refreshes did happen
   expect(calls("check_all_skill_updates")).toBe(1);
+  expect(calls("check_app_update")).toBe(0);
 });
 
 // They load side by side. One that worked used to clear the error of one that
@@ -176,4 +177,21 @@ it("shows the library unfiltered from the tray, also when it is already open", a
   expect(node.textContent).toBe("[a][b]");
   act(() => mocks.listeners.get("tray-open-updates")!());
   expect(node.textContent).toBe("[][b]");
+});
+
+it("keeps Skill auto-apply enabled without checking the upstream application on old settings", async () => {
+  mocks.invoke.mockClear();
+  const respond = mocks.invoke.getMockImplementation()!;
+  mocks.invoke.mockImplementation(async (cmd, args) => {
+    if (cmd === "get_settings" && ["auto_update_apply", "app_update_check", "auto_check_update"].includes(args.key)) return "on";
+    return respond(cmd, args);
+  });
+  mount(<AppProvider><div /></AppProvider>);
+  await advance(300);
+  await advance(5000);
+  await advance(24 * 3600 * 1000);
+  expect(calls("check_all_skill_updates")).toBe(1);
+  expect(calls("batch_update_skills")).toBe(1);
+  expect(mocks.invoke.mock.calls.map(([name]) => name).filter(name =>
+    name === "check_app_update" || name.startsWith("plugin:updater"))).toEqual([]);
 });

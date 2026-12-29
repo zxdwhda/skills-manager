@@ -481,7 +481,7 @@ function SkillDetailPanelContent({
       : sourceDiffFailed ? unavailablePaper : loadingPaper;
   } else if (contentTab === "source") {
     body = activeSourceDoc
-      ? <DetailPaper><SkillMarkdown content={activeSourceDoc.content} /></DetailPaper>
+      ? <DetailPaper><SkillMarkdown documentId={skill.id + "/source"} content={activeSourceDoc.content} /></DetailPaper>
       : sourceFailed ? unavailablePaper : loadingPaper;
   } else if (contentTab === "files") {
     body = (
@@ -501,7 +501,7 @@ function SkillDetailPanelContent({
   } else {
     body = activeDoc ? (
       <DetailPaper>
-        <SkillMarkdown content={activeDoc.content} onRelativeLink={openRelativeLink(activeDoc.filename)} />
+        <SkillMarkdown documentId={skill.id + "/" + activeDoc.filename} content={activeDoc.content} onRelativeLink={openRelativeLink(activeDoc.filename)} />
       </DetailPaper>
     ) : (
       <DetailEmptyPaper icon={FileQuestion} text={t("common.documentMissing")} />
@@ -802,7 +802,7 @@ function SkillFilesView({
     } else if (fileContent.content_kind === "too_large") {
       content = <DetailEmptyState icon={FileWarning} text={t("mySkills.detail.fileTooLarge")} />;
     } else if (/\.(md|markdown)$/i.test(openFilePath)) {
-      content = <SkillMarkdown content={fileContent.text ?? ""} onRelativeLink={onRelativeLink(openFilePath)} />;
+      content = <SkillMarkdown documentId={openFilePath ?? "file"} content={fileContent.text ?? ""} onRelativeLink={onRelativeLink(openFilePath)} />;
     } else {
       content = (
         <pre className="overflow-x-auto font-mono text-[12px] leading-5 text-secondary">{fileContent.text}</pre>
