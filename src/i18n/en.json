@@ -2,6 +2,15 @@
   "app": {
     "name": "Skills Manager"
   },
+  "reading": {
+    "original": "Original",
+    "bilingual": "Original + 简体中文",
+    "loading": "Translating on device…",
+    "missing": "Download English and Simplified Chinese in System Settings → General → Language & Region.",
+    "unsupported": "Local translation requires macOS 26 or later and supported languages.",
+    "failed": "Some paragraphs could not be translated. The original is still available.",
+    "retry": "Retry"
+  },
   "sidebar": {
     "mySkills": "Library",
     "globalWorkspace": "Global Workspace",

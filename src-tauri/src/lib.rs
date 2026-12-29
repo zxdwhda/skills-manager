@@ -7,6 +7,7 @@ use tauri_plugin_window_state::{AppHandleExt, StateFlags, WindowExt};
 
 pub mod commands;
 pub mod core;
+mod translation;
 
 /// Shared flag: when true, CloseRequested should NOT be prevented.
 pub static QUITTING: AtomicBool = AtomicBool::new(false);
@@ -1002,6 +1003,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            translation::translate_skill,
             // Tools
             commands::tools::get_tool_status,
             commands::tools::set_tool_enabled,

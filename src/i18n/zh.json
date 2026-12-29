@@ -2,6 +2,15 @@
   "app": {
     "name": "Skills Manager"
   },
+  "reading": {
+    "original": "原文",
+    "bilingual": "原文 + 简体中文",
+    "loading": "正在本机翻译…",
+    "missing": "请在系统设置 → 通用 → 语言与地区中下载英语和简体中文翻译语言包。",
+    "unsupported": "本机翻译需要 macOS 26 或更高版本及受支持的语言。",
+    "failed": "部分段落翻译失败，已保留原文。",
+    "retry": "重试"
+  },
   "sidebar": {
     "mySkills": "技能库",
     "globalWorkspace": "全局工作区",

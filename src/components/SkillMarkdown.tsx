@@ -1,3 +1,5 @@
+import { readingSlots } from "./skillTranslation";
+import { SkillReading } from "./SkillReading";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { openUrl } from "../lib/openUrl";
@@ -47,9 +49,10 @@ function stripMarkdownFrontmatter(content: string) {
 export function SkillMarkdown({ content, className, onRelativeLink }: SkillMarkdownProps) {
   const markdown = stripMarkdownFrontmatter(content);
 
-  return (
-    <article className={cn("mx-auto w-full max-w-[1240px] text-[13px] leading-6 text-secondary", className)}>
+  const mac = typeof navigator !== "undefined" && navigator.userAgent.includes("Macintosh");
+  const rendered = (
       <ReactMarkdown
+        rehypePlugins={mac ? [readingSlots] : []}
         remarkPlugins={REMARK_PLUGINS}
         components={{
           h1: ({ className, ...props }) => (
@@ -167,6 +170,10 @@ export function SkillMarkdown({ content, className, onRelativeLink }: SkillMarkd
       >
         {markdown}
       </ReactMarkdown>
+  );
+  return (
+    <article className={cn("mx-auto w-full max-w-[1240px] text-[13px] leading-6 text-secondary", className)}>
+      {mac ? <SkillReading key={markdown}>{rendered}</SkillReading> : rendered}
     </article>
   );
 }
